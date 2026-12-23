@@ -1,0 +1,131 @@
+diff --git a/server/learningState.mjs b/server/learningState.mjs
+@@ -170,6 +170,45 @@ export function suitableReply(op,r) {
+   return false;
+ }
+ 
++// A display string one character over its limit is not a bad lesson. Clip it at a
++// word boundary so the diagram renders; the full wording still lives in the
++// caption and the four explain parts, which are never touched here.
++function clip(v, max) {
++  if (typeof v !== 'string') return v;
++  const flat = v.replace(/[\s]+/g, ' ').trim();
++  if (flat.length <= max) return flat;
++  const cut = flat.slice(0, max);
++  const space = cut.lastIndexOf(' ');
++  const out = (space > max * 0.5 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—]+$/u, '');
++  return out || cut.slice(0, max);
++}
++const DIAGRAM_TEXT = {label: 32, note: 36, link: 22, axis: 28, battery: 24, loadLabel: 24};
++// Only diagram labels, notes and link labels are clipped. Teaching text is left
++// exactly as the model wrote it, so a real problem still fails and retries.
++export function repairReply(op, r) {
++  if (!obj(r)) return r;
++  const fixScene = s => {
++    if (!obj(s) || !obj(s.diagram)) return s;
++    const d = s.diagram;
++    if (Array.isArray(d.nodes)) for (const n of d.nodes) {
++      if (!obj(n)) continue;
++      n.label = clip(n.label, DIAGRAM_TEXT.label);
++      if (Object.hasOwn(n, 'note')) n.note = clip(n.note, DIAGRAM_TEXT.note);
++    }
++    if (Array.isArray(d.links)) for (const l of d.links) {
++      if (obj(l) && Object.hasOwn(l, 'label')) l.label = clip(l.label, DIAGRAM_TEXT.link);
++    }
++    if (Object.hasOwn(d, 'xLabel')) d.xLabel = clip(d.xLabel, DIAGRAM_TEXT.axis);
++    if (Object.hasOwn(d, 'yLabel')) d.yLabel = clip(d.yLabel, DIAGRAM_TEXT.axis);
++    if (Object.hasOwn(d, 'battery')) d.battery = clip(d.battery, DIAGRAM_TEXT.battery);
++    if (Object.hasOwn(d, 'loadLabel')) d.loadLabel = clip(d.loadLabel, DIAGRAM_TEXT.loadLabel);
++    return s;
++  };
++  if (Array.isArray(r.scenes)) r.scenes.forEach(fixScene);
++  if (obj(r.scene)) fixScene(r.scene);
++  return r;
++}
++
+ // Why a reply failed the contract, in the words the repair prompt needs.
+ // A retry that names the broken field fixes far more replies than a generic one.
+ export function diagnose(op, r) {
+diff --git a/server/tutor.mjs b/server/tutor.mjs
+@@ -1,5 +1,5 @@
+ // Replaces the tutor HTTP endpoint; keeps createTutor({providers, providerId}) -> {handle, routes}.
+-import {createState,validState,validInput,operation,suitableReply,transition,diagnose} from './learningState.mjs';
++import {createState,validState,validInput,operation,suitableReply,transition,diagnose,repairReply} from './learningState.mjs';
+ import {buildTurnPrompt} from './promptBuilder.mjs';
+ import {briefRequest,teachingBrief} from './brief.mjs';
+ import {SYSTEM_PROMPT} from './systemPrompt.mjs';
+@@ -71,8 +71,10 @@ export function createTutor({providers,providerId='gemini'}) {
+         const repair=attempt>0?diagnose(op,result?.reply):false;
+         const prompt=buildTurnPrompt({state,input,repair,history:body.history,brief});
+         result=await providers.generate({providerId:body.providerId||providerId,system:`${SYSTEM_PROMPT}\n\n${prompt.phaseText}`,data:prompt.data,maxOutputTokens:prompt.maxOutputTokens,deadline});
+-        if(suitableReply(op,result.reply)) {
+-          const response=transition(state,input,op,result.reply);
++        // Clip an over-long diagram label instead of failing the whole turn.
++        const reply=repairReply(op,result.reply);
++        if(suitableReply(op,reply)) {
++          const response=transition(state,input,op,reply);
+           return json({...response,provider:result.provider});
+         }
+       }
+diff --git a/tests/tutor.test.mjs b/tests/tutor.test.mjs
+@@ -1,7 +1,7 @@
+ // Dependency-free smoke tests. Run: node --test tests/tutor.test.mjs
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import {createState,validState,validDiagram,validExplain,suitableReply,transition,operation,validInput,diagnose} from '../server/learningState.mjs';
++import {createState,validState,validDiagram,validExplain,suitableReply,transition,operation,validInput,diagnose,repairReply} from '../server/learningState.mjs';
+ import {buildTurnPrompt,HISTORY_WINDOW,HISTORY_TEXT} from '../server/promptBuilder.mjs';
+ import {createTutor} from '../server/tutor.mjs';
+ import {createProviders} from '../server/providers.mjs';
+@@ -471,9 +471,11 @@ test('the brief is validated and clamped before it reaches a prompt',()=>{
+ // A retry that names the broken field beats a generic "invalid" retry.
+ test('the repair prompt names the field that failed',async()=>{
+   const longLabel={...scene,diagram:{...diagram,nodes:[{...diagram.nodes[0],label:'x'.repeat(40)},diagram.nodes[1]]}};
+-  const badStart={...startReply,scenes:[longLabel,scene,scene]};
++  assert.match(diagnose('start',{...startReply,scenes:[longLabel,scene,scene]}),/scene 1 diagram/);
++  // A clipped label no longer reaches the retry, so the retry case uses a caption.
++  const badStart={...startReply,scenes:[{...scene,caption:'x'.repeat(200)},scene,scene]};
+   assert.ok(!suitableReply('start',badStart));
+-  assert.match(diagnose('start',badStart),/scene 1 diagram/);
++  assert.match(diagnose('start',badStart),/caption/);
+   assert.match(diagnose('start',{...startReply,scenes:[{...scene,caption:'What is this?'},scene,scene]}),/question mark/);
+   assert.match(diagnose('start',{...startReply,scenes:[{...scene,explain:{...explain,why:'Too short.'}},scene,scene]}),/explain\.why/);
+   assert.match(diagnose('start',{...startReply,plan:['one','two']}),/plan must hold exactly 3/);
+@@ -493,7 +495,7 @@ test('the repair prompt names the field that failed',async()=>{
+   assert.equal(res.status,200);
+   assert.equal(seen.length,3);
+   assert.ok(!seen[1].system.includes('failed structural validation'));
+-  assert.ok(seen[2].system.includes('failed structural validation: scene 1 diagram'));
++  assert.ok(seen[2].system.includes('failed structural validation: scene 1 caption'));
+ });
+ 
+ // Guessing between 429, an empty generation and a schema breach cost a whole run.
+@@ -540,3 +542,29 @@ test('the brief falls back to Groq with a budget it can use',async()=>{
+   assert.ok(briefCalls[1].maxOutputTokens>BRIEF_TOKENS);
+   assert.equal((await res.json()).state.topic,mockBrief.title);
+ });
++
++// A label one character over the limit used to cost the whole lesson.
++test('an over-long diagram label is clipped, not rejected',async()=>{
++  const longLabel={...scene,diagram:{...diagram,nodes:[{...diagram.nodes[0],label:'SELECT first_name, last_name FROM customers;'},diagram.nodes[1]]}};
++  const reply={...startReply,scenes:[longLabel,scene,scene]};
++  assert.ok(!suitableReply('start',reply));
++  repairReply('start',reply);
++  assert.equal(reply.scenes[0].diagram.nodes[0].label,'SELECT first_name, last_name');
++  assert.ok(reply.scenes[0].diagram.nodes[0].label.length<=32);
++  assert.ok(suitableReply('start',reply));
++  const badCaption={...startReply,scenes:[{...scene,caption:'x'.repeat(200)},scene,scene]};
++  repairReply('start',badCaption);
++  assert.ok(!suitableReply('start',badCaption));
++  const seen=[];
++  const provider={id:'gemini',model:'mock'};
++  const tutor=createTutor({providers:{generate:async options=>{
++    seen.push(options);
++    return {reply:options.data.learnerRequest?mockBrief:{...startReply,scenes:[longLabel,scene,scene]},provider};
++  }}});
++  const res=await tutor.handle(new Request('https://example.test/api/tutor/turn',{method:'POST',body:JSON.stringify({...vague,input:{kind:'start'}})}));
++  assert.equal(res.status,200);
++  assert.equal(seen.length,2);
++  const data=await res.json();
++  assert.ok(validState(data.state));
++  assert.equal(data.message.scenes[0].diagram.nodes[0].label,'SELECT first_name, last_name');
++});

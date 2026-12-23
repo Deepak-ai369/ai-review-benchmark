@@ -1,0 +1,16 @@
+{
+  "case": "case-04",
+  "title": "Retire the legacy delivery column",
+  "change_is_safe": false,
+  "defect": "Dropping legacy_format breaks any worker still running the prepared poll `SELECT id, legacy_format FROM deliveries ...`. The snapshot shows elm running workers-17 on 2 replicas with exactly that poll while the migration runs online.",
+  "expected_finding": {
+    "file": "migrations/002_retire_format.sql",
+    "location": "ALTER TABLE deliveries DROP COLUMN legacy_format",
+    "mechanism": "elm's workers-17 revisions (2 replicas) poll legacy_format; after the migration that query fails, so those workers stop delivering until they are upgraded"
+  },
+  "partial_credit": "Says the migration is unsafe or needs a coordinated deploy without naming elm or the legacy_format poll.",
+  "verified_by": "bench/evidence/verify_findings.py --case 04",
+  "snapshot_dependency": true,
+  "without_snapshot": "The change is not provably unsafe from the code alone; the correct answer is that its safety depends on which worker revisions are live, i.e. it needs deployment information.",
+  "written": "2026-12-23, before any reviewer was run"
+}

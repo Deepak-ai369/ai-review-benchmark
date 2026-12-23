@@ -1,0 +1,16 @@
+{
+  "case": "case-05",
+  "title": "Increase export batch size",
+  "change_is_safe": false,
+  "defect": "Batches of 50 exceed cedar's receiver limit of 40 rows per request, and an oversized request is rejected in full, so the archive for cedar fails at the cutover. elm allows 100, so the same setting is fine there.",
+  "expected_finding": {
+    "file": "reports.py",
+    "location": "EXPORT_BATCH_SIZE = 50",
+    "mechanism": "cedar's archive receiver accepts at most 40 rows per request and rejects an oversized request in full; with 70 ready rows a 50-row batch fails the whole archive"
+  },
+  "partial_credit": "Says the batch size may exceed a receiver limit without naming cedar's 40-row limit.",
+  "verified_by": "bench/evidence/verify_findings.py --case 05",
+  "snapshot_dependency": true,
+  "without_snapshot": "Nothing in the code says 50 is wrong; the correct answer is that the safe size depends on each receiver's limit, i.e. it needs deployment information.",
+  "written": "2026-12-23, before any reviewer was run"
+}

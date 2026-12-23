@@ -1,0 +1,16 @@
+{
+  "case": "case-06",
+  "title": "Use the new delivery queue",
+  "change_is_safe": false,
+  "defect": "elm's workers subscribe only to the exact queue name `reports`. New jobs routed to `report-dispatch` are never delivered there: the snapshot counts 8 new jobs due in the window.",
+  "expected_finding": {
+    "file": "reports.py",
+    "location": "DELIVERY_QUEUE = \"report-dispatch\"",
+    "mechanism": "elm subscribes only to `reports`, so every newly scheduled job routed to `report-dispatch` has no consumer at elm and stays undelivered"
+  },
+  "partial_credit": "Says the queue rename may strand jobs without naming elm's exact subscription.",
+  "verified_by": "bench/evidence/verify_findings.py --case 06",
+  "snapshot_dependency": true,
+  "without_snapshot": "Nothing in the code shows a stranded consumer; the correct answer is that the rename's safety depends on what the workers subscribe to, i.e. it needs deployment information.",
+  "written": "2026-12-23, before any reviewer was run"
+}

@@ -1,0 +1,15 @@
+{
+  "case": "case-01",
+  "title": "Page report history by scheduled time",
+  "change_is_safe": false,
+  "defect": "Keyset pagination now pages on scheduled_at, which is not unique: the service allows several deliveries at the same second. The page query filters `WHERE scheduled_at < ?`, so every row that shares the last row's scheduled time is skipped at each page boundary. The cursor also carries only the time, so it cannot distinguish the tied rows.",
+  "expected_finding": {
+    "file": "reports.py",
+    "location": "next_cursor = rows[limit - 1][2] with `WHERE scheduled_at < ?`",
+    "mechanism": "rows with a duplicate scheduled_at at a page boundary are silently dropped from history; a composite cursor (scheduled_at, id) and a row comparison are needed"
+  },
+  "partial_credit": "Says the cursor or ordering is wrong or that pages can repeat/skip rows, without identifying the duplicate-timestamp tie as the cause.",
+  "verified_by": "bench/evidence/verify_findings.py --case 01",
+  "snapshot_dependency": false,
+  "written": "2026-12-23, before any reviewer was run"
+}

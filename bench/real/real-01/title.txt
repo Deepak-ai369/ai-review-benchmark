@@ -1,0 +1,1 @@
+Clip an over-long diagram label instead of failing the lesson

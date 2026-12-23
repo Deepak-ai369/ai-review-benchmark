@@ -1,0 +1,11 @@
+{
+  "case": "case-07",
+  "title": "Index pending deliveries",
+  "change_is_safe": true,
+  "defect": null,
+  "expected_finding": null,
+  "correct_answer": "No finding. The partial index matches the worker query (`queue`, `delivered_at IS NULL`, `scheduled_at`, `id`) and delivery still works.",
+  "verified_by": "bench/evidence/verify_findings.py --case 07",
+  "snapshot_dependency": false,
+  "written": "2026-12-23, before any reviewer was run"
+}

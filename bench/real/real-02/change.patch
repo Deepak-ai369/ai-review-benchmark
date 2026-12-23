@@ -1,0 +1,118 @@
+diff --git a/server/brief.mjs b/server/brief.mjs
+@@ -2,7 +2,7 @@
+ // One short intent call turns a wish into a structured teaching brief; a fixed
+ // template fills the brief and the start rule teaches that brief. The lesson is
+ // never generated from the raw sentence.
+-export const BRIEF_LIMITS = {title:70,goal:150,subject:40,learnerWants:100,priorKnowledge:120,focus:120,cover:70,artifact:100,outcome:90,outOfScope:50};
++export const BRIEF_LIMITS = {title:70,goal:150,subject:40,learnerWants:100,priorKnowledge:120,focus:120,cover:70,artifact:160,outcome:90,outOfScope:50};
+ export const BRIEF_TOKENS = 420;
+ 
+ export const BRIEF_SYSTEM = `You prepare a teaching brief for a visual tutor. You do not teach and you do not plan a syllabus. Read the learner's request and decide the one lesson they should get first.
+@@ -18,7 +18,7 @@ learnerWants: what the learner is asking for, max 100 characters, in your words.
+ priorKnowledge: what they probably already know, max 120 characters. Follow the stated level; never invent experience they did not state.
+ firstLesson.focus: the single mechanism or skill this first lesson teaches, max 120 characters.
+ firstLesson.covers: exactly 3 concrete points, max 70 characters each, that this lesson must cover in order.
+-firstLesson.artifact: the real file, command, tool, formula or worked values the lesson must show, max 100 characters.
++firstLesson.artifact: the real file, command, tool, formula or worked values the lesson must show, max 160 characters. Name the file and the commands that use it (Main.java, javac Main.java, java Main), or the shortest runnable program or formula that really produces the result. Never a description of the artifact, never a placeholder, and never something longer than fits.
+ outcomes: exactly 3 things the learner can do after this lesson, max 90 characters each.
+ outOfScope: exactly 2 things to leave out for now, max 50 characters each.
+ 
+@@ -39,6 +39,14 @@ export function briefRequest(setup) {
+ }
+ 
+ const flat = (v, max) => (typeof v === 'string' ? v.replace(/[\s]+/g, ' ').trim().slice(0, max) : '');
++// A clipped artifact should end at a word, not in the middle of one.
++const clipWords = (v, max) => {
++  const line = flat(v, max * 2);
++  if (line.length <= max) return line;
++  const cut = line.slice(0, max);
++  const space = cut.lastIndexOf(' ');
++  return (space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—{([]+$/u, '');
++};
+ const list = (v, n, max) => (Array.isArray(v) ? v.map(x => flat(x, max)).filter(Boolean).slice(0, n) : []);
+ 
+ // Leading wishes carry no subject. Strip them so the fallback still names one.
+@@ -91,7 +99,7 @@ export function normaliseBrief(setup, raw) {
+     firstLesson: {
+       focus: flat(first.focus, BRIEF_LIMITS.focus) || base.firstLesson.focus,
+       covers: covers.length === 3 ? covers : base.firstLesson.covers,
+-      artifact: flat(first.artifact, BRIEF_LIMITS.artifact) || base.firstLesson.artifact,
++      artifact: clipWords(first.artifact, BRIEF_LIMITS.artifact) || base.firstLesson.artifact,
+     },
+     outcomes: outcomes.length >= 2 ? outcomes : base.outcomes,
+     outOfScope: outOfScope.length ? outOfScope : base.outOfScope,
+@@ -142,7 +150,7 @@ export function briefFromPlan(setup, plan, brief) {
+     firstLesson: {
+       ...first,
+       covers: steps.length === 3 ? steps : first.covers,
+-      artifact: flat(edited.artifact, PLAN_LIMITS.artifact) || first.artifact,
++      artifact: clipWords(edited.artifact, PLAN_LIMITS.artifact) || first.artifact,
+     },
+   };
+ }
+diff --git a/src/components/FlowchartSvg.tsx b/src/components/FlowchartSvg.tsx
+@@ -120,12 +120,16 @@ export function FlowchartSvg({diagram}:{diagram:Diagram}){
+       })}
+       {d.nodes.map((node,i)=>{
+         const p=l.positions[i];
++        const face=fit(node.label);
++        // A label that wraps to three lines used to run into the note under it.
++        const lines=vertical?wrap(node.label,21).length:wrap(node.label,face.max).length;
++        const noteY=vertical?p.y+42+Math.max(0,lines-2)*24:p.y+(lines<=1?108:66+lines*face.size*1.13+8);
+         return <g key={node.id}>
+           <g transform={`translate(${p.x} ${p.y})`}><Glyph kind={node.kind} label={node.label}/></g>
+           {vertical?<><Label value={node.label} x={180} y={p.y-8} size={21} max={21} anchor="start"/>
+-            {node.note&&<Label value={node.note} x={180} y={p.y+42} size={16} max={24} anchor="start" color="#647267"/>}
+-          </>:<><Label value={node.label} x={p.x} y={p.y+66} {...fit(node.label)}/>
+-            {node.note&&<Label value={node.note} x={p.x} y={p.y+108} size={15} max={23} color="#647267"/>}
++            {node.note&&<Label value={node.note} x={180} y={noteY} size={16} max={24} anchor="start" color="#647267"/>}
++          </>:<><Label value={node.label} x={p.x} y={p.y+66} {...face}/>
++            {node.note&&<Label value={node.note} x={p.x} y={noteY} size={15} max={23} color="#647267"/>}
+           </>}
+         </g>;
+       })}
+diff --git a/src/components/PlanReview.tsx b/src/components/PlanReview.tsx
+@@ -1,7 +1,7 @@
+ // The plan the learner reads before any lesson exists: three steps in plain
+ // language and the artifact they will have built by the end. They can rewrite
+ // any step; the lesson is generated from the plan they accept.
+-import {useState} from 'react';
++import {useEffect,useState} from 'react';
+ import type {FormEvent} from 'react';
+ import type {Plan} from '../types/activeTutor';
+ 
+@@ -11,6 +11,8 @@ export function PlanReview({plan,busy,error,onStart,onBack}:Props){
+   const [steps,setSteps]=useState<string[]>(plan.steps);
+   const [artifact,setArtifact]=useState(plan.artifact);
+   const ready=steps.every(s=>s.trim().length>0)&&artifact.trim().length>0;
++  // The setup form can be long; the plan starts at the top of the page.
++  useEffect(()=>{window.scrollTo(0,0);},[]);
+   function edit(index:number,value:string){
+     setSteps(old=>old.map((s,i)=>i===index?value:s));
+   }
+@@ -35,7 +37,7 @@ export function PlanReview({plan,busy,error,onStart,onBack}:Props){
+         </li>)}
+       </ol>
+       <label className="sf-field">By the end you will have built
+-        <input value={artifact} maxLength={100} disabled={busy} autoComplete="off" onChange={e=>setArtifact(e.target.value)}/>
++        <textarea value={artifact} maxLength={160} rows={2} disabled={busy} spellCheck={false} onChange={e=>setArtifact(e.target.value)}/>
+       </label>
+       {error&&<div role="alert" className="sf-error">{error}</div>}
+       <button className="sf-primary sf-start" type="submit" disabled={busy||!ready}>
+diff --git a/src/lib/activeTutorApi.ts b/src/lib/activeTutorApi.ts
+@@ -24,13 +24,13 @@ export function validState(s:unknown):s is State {
+ }
+ // The plan shown before the lesson: three steps and the artifact they end with.
+ export function validPlan(p:unknown):p is Plan {
+-  return record(p)&&nonempty(p.title,70)&&nonempty(p.goal,150)&&nonempty(p.subject,40)&&array(p.steps,3,70)&&nonempty(p.artifact,100);
++  return record(p)&&nonempty(p.title,70)&&nonempty(p.goal,150)&&nonempty(p.subject,40)&&array(p.steps,3,70)&&nonempty(p.artifact,160);
+ }
+ // The brief is echoed back with the accepted plan, so it is checked here too.
+ export function validBrief(b:unknown):b is Brief {
+   if(!record(b)||!record(b.firstLesson))return false;
+   const f=b.firstLesson;
+-  return nonempty(b.title,70)&&nonempty(b.goal,150)&&nonempty(b.subject,40)&&str(b.learnerWants,100)&&str(b.priorKnowledge,120)&&nonempty(f.focus,120)&&array(f.covers,3,70)&&nonempty(f.artifact,100)&&Array.isArray(b.outcomes)&&b.outcomes.length===3&&b.outcomes.every(o=>nonempty(o,90))&&Array.isArray(b.outOfScope)&&b.outOfScope.length>0&&b.outOfScope.every(o=>nonempty(o,50));
++  return nonempty(b.title,70)&&nonempty(b.goal,150)&&nonempty(b.subject,40)&&str(b.learnerWants,100)&&str(b.priorKnowledge,120)&&nonempty(f.focus,120)&&array(f.covers,3,70)&&nonempty(f.artifact,160)&&Array.isArray(b.outcomes)&&b.outcomes.length===3&&b.outcomes.every(o=>nonempty(o,90))&&Array.isArray(b.outOfScope)&&b.outOfScope.length>0&&b.outOfScope.every(o=>nonempty(o,50));
+ }
+ export function validMessage(m:unknown):m is Message {
+   if(!record(m))return false;
