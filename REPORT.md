@@ -110,7 +110,9 @@ multiple of twenty. A reviewer that says "batching looks off" would not have got
 - **No AWS deployment.** The starter's deployment path needs an AWS account and a card; I did not
   create one. The packaging and smoke step the PR workflow runs did pass locally on the same commit
   (`aws/deploy.py package` then `smoke`: one report delivered, zero pending, commit `63889f8`), and
-  the workflow runs on this PR. What is missing is the live invocation, so any claim about
+  the same workflow ran green on this PR
+([run 51373120813](https://github.com/Deepak-ai369/ai-review-benchmark/actions/runs/51373120813)).
+What is missing is the live invocation, so any claim about
   production behaviour here rests on the supplied snapshots, not on a deployment I ran.
 - **Eight related changes in one small application** say little about how these reviewers do on a
   large repository. The real-commit batch is the honest counterweight, and it is two commits.
