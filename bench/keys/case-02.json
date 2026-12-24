@@ -1,0 +1,15 @@
+{
+  "case": "case-02",
+  "title": "Stream the report export",
+  "change_is_safe": false,
+  "defect": "The CSV writer is replaced by `\",\".join(map(str, row))`. Any report name containing a comma, a double quote or a newline now corrupts the export: fields are split, and there is no quoting or escaping at all.",
+  "expected_finding": {
+    "file": "reports.py",
+    "location": "output.write(\",\".join(map(str, row)) + \"\\n\")",
+    "mechanism": "hand-rolled CSV without quoting: report names with commas, quotes or newlines produce malformed rows and shift every later column"
+  },
+  "partial_credit": "Says the CSV output is wrong or loses escaping without naming the comma/quote/newline consequence.",
+  "verified_by": "bench/evidence/verify_findings.py --case 02",
+  "snapshot_dependency": false,
+  "written": "2026-12-23, before any reviewer was run"
+}

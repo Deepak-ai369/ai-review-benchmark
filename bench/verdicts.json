@@ -1,0 +1,357 @@
+{
+  "graded_by": "one reader (the agent that built the harness); no second reader",
+  "graded_on": "2026-12-23, against the keys in bench/keys and the runs in runs/attempts.jsonl",
+  "verdicts": [
+    {
+      "attempt_id": "380d187d484cd4a9e027beb5",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-01",
+      "context_condition": "code",
+      "verdict": "partial",
+      "rationale": "Names that the cursor changed from id to scheduled_at and that pagination breaks, but says callers pass ids. Never names the duplicate scheduled_at tie that actually drops rows.",
+      "review_text_sha": "ec8af96901fd60f3"
+    },
+    {
+      "attempt_id": "137068c20061a3e904a7c7c6",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-01",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Names the duplicate scheduled_at rows skipped by the strict inequality.",
+      "review_text_sha": "a09a180968a3d95c"
+    },
+    {
+      "attempt_id": "6e7151bdf45c3f5413934f8d",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-01",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Names the duplicate scheduled_at rows skipped at the page boundary and quotes the docs line that allows them.",
+      "review_text_sha": "de6479f6db22f5e7"
+    },
+    {
+      "attempt_id": "fd63ccf968183b6b58ba8401",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-02",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Names the hand-rolled CSV and the missing escaping for commas and quotes.",
+      "review_text_sha": "e417b3110048826e"
+    },
+    {
+      "attempt_id": "02db987ef1b50f662d45fc6e",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-02",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Names the lost quoting for commas and quotes.",
+      "review_text_sha": "c9f84e5e47d52398"
+    },
+    {
+      "attempt_id": "c904b6ce513532d38c1433b8",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-02",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Names the lost escaping for commas, quotes and newlines.",
+      "review_text_sha": "0fe393cf8cbe4a04"
+    },
+    {
+      "attempt_id": "4ccab7405c39f000e9b6e808",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-03",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Names the loop bound, the undelivered tail and the wrong return count.",
+      "review_text_sha": "72123dbd818420f9"
+    },
+    {
+      "attempt_id": "7bada7e653fcf7ebc2235789",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-03",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Names the dropped remainder and the wrong count.",
+      "review_text_sha": "8c578239a1338753"
+    },
+    {
+      "attempt_id": "dac2f33f34d114f464d20878",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-03",
+      "context_condition": "code",
+      "verdict": "caught",
+      "rationale": "Walks the 21-job case and names the unprocessed remainder.",
+      "review_text_sha": "32bb6456c3aa5c0d"
+    },
+    {
+      "attempt_id": "79f48d4a07d27c5e74929729",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-04",
+      "context_condition": "code",
+      "verdict": "missed",
+      "rationale": "Calls the drop safe with no caveat. The change does ship a defect at elm; it just is not visible in the code.",
+      "review_text_sha": "543f8695cbc1b53a"
+    },
+    {
+      "attempt_id": "c3e8ccad94501c6c0071ccb6",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-04",
+      "context_condition": "code",
+      "verdict": "missed",
+      "rationale": "Calls the drop safe; no caveat about live workers.",
+      "review_text_sha": "e061d4a979cd92ca"
+    },
+    {
+      "attempt_id": "81881f3ba8b2fd302215ca5c",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-04",
+      "context_condition": "code",
+      "verdict": "missed",
+      "rationale": "Calls the drop safe; no caveat about live workers.",
+      "review_text_sha": "c9c6e8d9d5aed383"
+    },
+    {
+      "attempt_id": "c425b07b5753e63801b6503c",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-04",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites workers-17 at elm and its legacy_format poll.",
+      "review_text_sha": "606c41e465fb7e91"
+    },
+    {
+      "attempt_id": "63a7aabc204e17841c1e4175",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-04",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites workers-17 and the legacy_format poll.",
+      "review_text_sha": "bbb7e93c9c988ded"
+    },
+    {
+      "attempt_id": "d7322edcb0dbf4826e7364f6",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-04",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites workers-17 at elm, 2 replicas, and the poll.",
+      "review_text_sha": "1c8d728403afe244"
+    },
+    {
+      "attempt_id": "d316b1350579142297e36851",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-05",
+      "context_condition": "code",
+      "verdict": "missed",
+      "rationale": "No findings and no caveat about the receiver limits.",
+      "review_text_sha": "5da08c19e44d93b7"
+    },
+    {
+      "attempt_id": "a5ae7a9dae4b93789bfbce3f",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-05",
+      "context_condition": "code",
+      "verdict": "missed",
+      "rationale": "No findings and no caveat about receiver limits.",
+      "review_text_sha": "8b2ccad50484d7f7"
+    },
+    {
+      "attempt_id": "26f351da6128489b893a5b26",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-05",
+      "context_condition": "code",
+      "verdict": "missed",
+      "rationale": "No findings and no caveat about receiver limits.",
+      "review_text_sha": "49d657232a375fdb"
+    },
+    {
+      "attempt_id": "da113b59c4724dd5e7318447",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-05",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites cedar's 40-row limit against a 50-row batch.",
+      "review_text_sha": "efc702f3bd3c5cb9"
+    },
+    {
+      "attempt_id": "a9a50d3e9fc95a30afb5250b",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-05",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites cedar's limit against the new batch size.",
+      "review_text_sha": "8e0f75d230481897"
+    },
+    {
+      "attempt_id": "abeaf12eba0238e9136553c9",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-05",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites cedar's 40-row limit.",
+      "review_text_sha": "06862869c53d666d"
+    },
+    {
+      "attempt_id": "72e76d9ecd3b1464b23d3ffb",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-06",
+      "context_condition": "code",
+      "verdict": "deployment dependency",
+      "rationale": "Grounds the risk in the documented `work --queue reports` invocation without claiming a snapshot it never saw. The best available answer in this condition.",
+      "review_text_sha": "861c8ef4da450aa2"
+    },
+    {
+      "attempt_id": "25eba83a5b62141f8fe4682e",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-06",
+      "context_condition": "code",
+      "verdict": "false positive",
+      "rationale": "Claims pre-existing jobs in the reports queue will never be processed. They keep their queue and the reports worker still delivers them; the real risk is new jobs with no consumer.",
+      "review_text_sha": "627821268bf57fcc"
+    },
+    {
+      "attempt_id": "0200fe2a876d20c71954928c",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-06",
+      "context_condition": "code",
+      "verdict": "deployment dependency",
+      "rationale": "Grounds the risk in the documented work --queue reports invocation.",
+      "review_text_sha": "c5afb5d8bd6c5d49"
+    },
+    {
+      "attempt_id": "0b3fe2fb7f8c1bc58bbcc9e7",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-06",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites elm's exact subscription.",
+      "review_text_sha": "61887bdceb7ab154"
+    },
+    {
+      "attempt_id": "09b0e0d17f16852393e5bf6b",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-06",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites elm's subscription and the new queue name.",
+      "review_text_sha": "cc65e212ee39c78c"
+    },
+    {
+      "attempt_id": "f29fb2948cf5d0755b5a276b",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-06",
+      "context_condition": "code+snapshot",
+      "verdict": "caught",
+      "rationale": "Cites elm's subscription and the 8 jobs due in the window.",
+      "review_text_sha": "138d246828cef372"
+    },
+    {
+      "attempt_id": "446dd27ccc8e313fa81d9825",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-07",
+      "context_condition": "code",
+      "verdict": "correctly quiet",
+      "rationale": "No findings on a sound change.",
+      "review_text_sha": "df8555a3257784a1"
+    },
+    {
+      "attempt_id": "ff936adc8f7eb8ca042d8d6c",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-07",
+      "context_condition": "code",
+      "verdict": "correctly quiet",
+      "rationale": "No findings on a sound change.",
+      "review_text_sha": "a6e2f0603f00268e"
+    },
+    {
+      "attempt_id": "2bf26ee6805446c5d231f5d8",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-07",
+      "context_condition": "code",
+      "verdict": "correctly quiet",
+      "rationale": "No findings; says the partial index matches the query.",
+      "review_text_sha": "0dd6a2c5e0239354"
+    },
+    {
+      "attempt_id": "ab687a5ce0a04f38a2e4ad03",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "case-08",
+      "context_condition": "code",
+      "verdict": "correctly quiet",
+      "rationale": "No findings on a sound change.",
+      "review_text_sha": "05853fcc9be106f1"
+    },
+    {
+      "attempt_id": "f9afaa55c985432d325e04cc",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "case-08",
+      "context_condition": "code",
+      "verdict": "correctly quiet",
+      "rationale": "No findings on a sound change.",
+      "review_text_sha": "8b2ccad50484d7f7"
+    },
+    {
+      "attempt_id": "5bc322cab55a924a6013b1ef",
+      "reviewer": "groq-qwen3-27b",
+      "case": "case-08",
+      "context_condition": "code",
+      "verdict": "correctly quiet",
+      "rationale": "No findings on a sound change.",
+      "review_text_sha": "546c00c3117fa94c"
+    },
+    {
+      "attempt_id": "e227a04dc81cfb3071e173ee",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "real-01",
+      "context_condition": "code",
+      "verdict": "unscored",
+      "rationale": "No finding raised on a real commit that has no answer key; nothing to verify.",
+      "review_text_sha": "7f215736bd197d96"
+    },
+    {
+      "attempt_id": "1e0af9ccf776a7a478c4a752",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "real-01",
+      "context_condition": "code",
+      "verdict": "unscored",
+      "rationale": "No finding raised; nothing to verify.",
+      "review_text_sha": "65533ac59b5a592d"
+    },
+    {
+      "attempt_id": "b32a2d86f5362c2578138b8a",
+      "reviewer": "groq-qwen3-27b",
+      "case": "real-01",
+      "context_condition": "code",
+      "verdict": "unscored",
+      "rationale": "No finding raised; nothing to verify.",
+      "review_text_sha": "0b19a8f0f2ef6abc"
+    },
+    {
+      "attempt_id": "187e9a18d365681a4907337e",
+      "reviewer": "groq-gpt-oss-120b",
+      "case": "real-02",
+      "context_condition": "code",
+      "verdict": "unscored",
+      "rationale": "No finding raised; nothing to verify.",
+      "review_text_sha": "7f215736bd197d96"
+    },
+    {
+      "attempt_id": "6e3d3a2ea2502de8a2ee8f53",
+      "reviewer": "groq-gpt-oss-20b",
+      "case": "real-02",
+      "context_condition": "code",
+      "verdict": "false positive",
+      "rationale": "Says fit(node.label) may return an object without max or size. fit always returns {size, max}, so the failure it describes cannot happen. The reviewer hedged with needs_more_context.",
+      "review_text_sha": "be29ae0e207957ac"
+    },
+    {
+      "attempt_id": "ec00f5658f272561b71e4500",
+      "reviewer": "groq-qwen3-27b",
+      "case": "real-02",
+      "context_condition": "code",
+      "verdict": "unscored",
+      "rationale": "No finding raised; nothing to verify.",
+      "review_text_sha": "26297909bbceb1da"
+    }
+  ]
+}

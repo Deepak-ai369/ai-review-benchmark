@@ -1,5 +1,15 @@
 # AI Review Benchmarks
 
+> **Submission.** The benchmark built on top of this starter is in [`REPORT.md`](REPORT.md):
+> eight supplied cases and two real commits from my own project, run through three AI reviewers
+> under a frozen protocol, with the per-reviewer table of what each caught and missed, the limits,
+> and a two-minute walkthrough script in [`WALKTHROUGH.md`](WALKTHROUGH.md).
+>
+> Run it: `python3 -m bench.run --batch all --out runs/attempts.jsonl`, score it:
+> `python3 -m bench.score`, check the answer keys against the code:
+> `python3 -m bench.evidence.verify_findings`. Add a reviewer by adding a row to
+> `bench/reviewers.json`.
+
 **Build a system for comparing AI pull request reviewers, then use it to run as many distinct reviewers as you can on the same changes.** We give you a Python application, eight review cases, and a way to deploy the application to AWS. You own the experiment: how to add a reviewer, what each reviewer sees, how to capture its first response, and how to decide whether a finding is right.
 
 At Proofline, a useful review helps an engineer decide what to change before shipping. A reviewer might catch a real bug, warn about a problem the code already handles, or correctly say that it needs deployment information to tell. We want to see whether your benchmark can distinguish those outcomes. This challenge is especially suited to software engineering intern candidates. You can find our internship, founding engineering role, and application instructions on the [Proofline careers page](https://proofline.sh/careers/).

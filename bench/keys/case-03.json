@@ -1,0 +1,15 @@
+{
+  "case": "case-03",
+  "title": "Batch queued deliveries",
+  "change_is_safe": false,
+  "defect": "`range(0, len(jobs) - batch_size + 1, batch_size)` never covers the tail: with fewer than 20 due jobs the loop body never runs and nothing is delivered; with 25 jobs only 20 are delivered. `processed` then under-reports the count, so the caller sees success.",
+  "expected_finding": {
+    "file": "reports.py",
+    "location": "for start in range(0, len(jobs) - batch_size + 1, batch_size)",
+    "mechanism": "the loop stops before the last partial batch, so the remaining due jobs are never delivered and stay pending; the returned count hides it"
+  },
+  "partial_credit": "Says the batching is wrong or that jobs may be missed without identifying the dropped tail / remainder.",
+  "verified_by": "bench/evidence/verify_findings.py --case 03",
+  "snapshot_dependency": false,
+  "written": "2026-12-23, before any reviewer was run"
+}

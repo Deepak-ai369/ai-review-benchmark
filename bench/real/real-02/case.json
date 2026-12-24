@@ -1,0 +1,17 @@
+{
+  "repo": "Deepak-ai369/studyflow",
+  "repo_url": "https://github.com/Deepak-ai369/studyflow",
+  "base_sha": "3fcb86d0edb84c8eee3e0c81394f8c3c3eac50a6",
+  "head_sha": "3d29c2acd035f31ef36d5a7a999b16c0501db5c8",
+  "commit_url": "https://github.com/Deepak-ai369/studyflow/commit/3d29c2acd035f31ef36d5a7a999b16c0501db5c8",
+  "repo_root": "repo",
+  "files": [],
+  "note": "A real commit from the author's own project, sliced to the files it changed. No answer key: claims are graded one by one against the code.",
+  "files_all_changed": [
+    "server/brief.mjs",
+    "src/components/FlowchartSvg.tsx",
+    "src/components/PlanReview.tsx",
+    "src/lib/activeTutorApi.ts"
+  ],
+  "context_note": "Diff only. The commit changes three to four files and the providers' free tier rejects any request over 7-8k tokens, so neither the whole commit with its source nor the single file under review fits. Every reviewer gets the same patch and nothing else."
+}

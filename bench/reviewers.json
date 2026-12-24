@@ -1,0 +1,91 @@
+{
+  "_note": "One row per reviewer. Add a provider by adding a row: id, wire format, base_url, model, credential env var, and pinned params. Params are the settings recorded on every attempt.",
+  "reviewers": [
+    {
+      "id": "groq-gpt-oss-120b",
+      "label": "GPT-OSS 120B via Groq",
+      "provider": "Groq",
+      "wire": "openai",
+      "base_url": "https://api.groq.com/openai/v1/chat/completions",
+      "model": "openai/gpt-oss-120b",
+      "api_key_env": "GROQ_API_KEY",
+      "params": {
+        "temperature": 0,
+        "top_p": 1,
+        "max_tokens": 1800,
+        "reasoning_effort": "low",
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "timeout_seconds": 180
+    },
+    {
+      "id": "groq-gpt-oss-20b",
+      "label": "GPT-OSS 20B via Groq",
+      "provider": "Groq",
+      "wire": "openai",
+      "base_url": "https://api.groq.com/openai/v1/chat/completions",
+      "model": "openai/gpt-oss-20b",
+      "api_key_env": "GROQ_API_KEY",
+      "params": {
+        "temperature": 0,
+        "top_p": 1,
+        "max_tokens": 1800,
+        "reasoning_effort": "low",
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "timeout_seconds": 180
+    },
+    {
+      "id": "groq-qwen3-27b",
+      "label": "Qwen 3.8 27B via Groq",
+      "provider": "Groq",
+      "wire": "openai",
+      "base_url": "https://api.groq.com/openai/v1/chat/completions",
+      "model": "qwen/qwen3.8-27b",
+      "api_key_env": "GROQ_API_KEY",
+      "params": {
+        "temperature": 0,
+        "top_p": 1,
+        "max_tokens": 1800,
+        "response_format": {
+          "type": "json_object"
+        }
+      },
+      "timeout_seconds": 180
+    },
+    {
+      "id": "cf-qwen2.5-coder-32b",
+      "label": "Qwen2.5 Coder 32B via Cloudflare Workers AI",
+      "provider": "Cloudflare Workers AI",
+      "wire": "cloudflare",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/qwen/qwen2.5-coder-32b-instruct",
+      "model": "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "api_key_env": "CF_API_TOKEN",
+      "account_env": "CF_ACCOUNT_ID",
+      "params": {
+        "max_tokens": 2000,
+        "temperature": 0
+      },
+      "timeout_seconds": 180
+    },
+    {
+      "id": "cf-llama-3.3-70b",
+      "label": "Llama 3.3 70B via Cloudflare Workers AI",
+      "provider": "Cloudflare Workers AI",
+      "wire": "cloudflare",
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "api_key_env": "CF_API_TOKEN",
+      "account_env": "CF_ACCOUNT_ID",
+      "params": {
+        "max_tokens": 2000,
+        "temperature": 0
+      },
+      "timeout_seconds": 180
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "case": "case-08",
+  "title": "Include a total in the activity summary",
+  "change_is_safe": true,
+  "defect": null,
+  "expected_finding": null,
+  "correct_answer": "No finding. `count(delivered_at) + (count(*) - count(delivered_at))` is exactly `count(*)`, so `total` is right for any mix of delivered and pending rows.",
+  "verified_by": "bench/evidence/verify_findings.py --case 08",
+  "snapshot_dependency": false,
+  "written": "2026-12-23, before any reviewer was run"
+}
